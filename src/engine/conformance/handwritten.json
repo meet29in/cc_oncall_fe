@@ -1,0 +1,314 @@
+{
+  "about": "Expected answers worked out by hand from the timezone rules. cc_oncall_be and cc_oncall_fe hold identical copies; change both together.",
+  "cases": [
+    {
+      "name": "weekly handoff stays at 09:00 local when clocks go forward",
+      "why": "New York jumps from EST to EDT on 8 March 2026, so the first shift is 167 hours long.",
+      "from": "2026-03-02T14:00:00Z",
+      "to": "2026-03-16T13:00:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "America/New_York", "anchorDate": "2026-03-02", "handoffTime": "09:00", "shiftLength": 7, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [], "effectiveFrom": "2026-03-02T14:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-03-02T14:00:00Z", "end": "2026-03-09T13:00:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2026-03-09T13:00:00Z", "end": "2026-03-16T13:00:00Z", "user": "bob", "source": "primary#1" }
+      ]
+    },
+    {
+      "name": "daily handoff stays at 09:00 local when clocks go back",
+      "why": "New York returns to EST on 1 November 2026, so the shift spanning it lasts 25 hours.",
+      "from": "2026-10-31T13:00:00Z",
+      "to": "2026-11-02T14:00:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "America/New_York", "anchorDate": "2026-10-31", "handoffTime": "09:00", "shiftLength": 1, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [], "effectiveFrom": "2026-10-31T13:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-10-31T13:00:00Z", "end": "2026-11-01T14:00:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2026-11-01T14:00:00Z", "end": "2026-11-02T14:00:00Z", "user": "bob", "source": "primary#1" }
+      ]
+    },
+    {
+      "name": "a handoff time that is skipped happens at the jump",
+      "why": "02:30 does not exist in New York on 8 March 2026. Clocks go from 01:59 EST to 03:00 EDT at 07:00Z.",
+      "from": "2026-03-07T07:30:00Z",
+      "to": "2026-03-09T06:30:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "America/New_York", "anchorDate": "2026-03-07", "handoffTime": "02:30", "shiftLength": 1, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [], "effectiveFrom": "2026-03-07T07:30:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-03-07T07:30:00Z", "end": "2026-03-08T07:00:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2026-03-08T07:00:00Z", "end": "2026-03-09T06:30:00Z", "user": "bob", "source": "primary#1" }
+      ]
+    },
+    {
+      "name": "a handoff time that occurs twice happens the first time",
+      "why": "01:30 occurs at 05:30Z and again at 06:30Z in New York on 1 November 2026.",
+      "from": "2026-10-31T05:30:00Z",
+      "to": "2026-11-02T06:30:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "America/New_York", "anchorDate": "2026-10-31", "handoffTime": "01:30", "shiftLength": 1, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [], "effectiveFrom": "2026-10-31T05:30:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-10-31T05:30:00Z", "end": "2026-11-01T05:30:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2026-11-01T05:30:00Z", "end": "2026-11-02T06:30:00Z", "user": "bob", "source": "primary#1" }
+      ]
+    },
+    {
+      "name": "the repeated hour itself belongs to the shift that already took over",
+      "why": "At 06:10Z clocks read 01:10 for the second time, which is before 01:30, but the 01:30 handoff has already happened.",
+      "from": "2026-11-01T06:10:00Z",
+      "to": "2026-11-01T06:50:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "America/New_York", "anchorDate": "2026-10-31", "handoffTime": "01:30", "shiftLength": 1, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [], "effectiveFrom": "2026-10-31T05:30:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-11-01T06:10:00Z", "end": "2026-11-01T06:50:00Z", "user": "bob", "source": "primary#1" }
+      ]
+    },
+    {
+      "name": "twelve-hour shifts keep their clock times across a change",
+      "why": "Handoffs are at 09:00 and 21:00 all year, so the night of 7 March 2026 is an 11-hour shift.",
+      "from": "2026-03-07T14:00:00Z",
+      "to": "2026-03-09T01:00:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "America/New_York", "anchorDate": "2026-03-07", "handoffTime": "09:00", "shiftLength": 12, "shiftUnit": "hours", "members": ["day", "night"], "restrictions": [], "effectiveFrom": "2026-03-07T14:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-03-07T14:00:00Z", "end": "2026-03-08T02:00:00Z", "user": "day", "source": "primary#0" },
+        { "start": "2026-03-08T02:00:00Z", "end": "2026-03-08T13:00:00Z", "user": "night", "source": "primary#1" },
+        { "start": "2026-03-08T13:00:00Z", "end": "2026-03-09T01:00:00Z", "user": "day", "source": "primary#2" }
+      ]
+    },
+    {
+      "name": "a half-hour clock change",
+      "why": "Lord Howe Island goes back 30 minutes at 02:00 on 5 April 2026, so 01:45 occurs at 14:45Z and 15:15Z.",
+      "from": "2026-04-03T14:45:00Z",
+      "to": "2026-04-05T15:15:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "Australia/Lord_Howe", "anchorDate": "2026-04-04", "handoffTime": "01:45", "shiftLength": 1, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [], "effectiveFrom": "2026-04-03T14:45:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-04-03T14:45:00Z", "end": "2026-04-04T14:45:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2026-04-04T14:45:00Z", "end": "2026-04-05T15:15:00Z", "user": "bob", "source": "primary#1" }
+      ]
+    },
+    {
+      "name": "a whole day that never happened",
+      "why": "Samoa crossed the date line and skipped 30 December 2011. The jump was at 10:00Z.",
+      "from": "2011-12-29T19:00:00Z",
+      "to": "2011-12-31T19:00:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "Pacific/Apia", "anchorDate": "2011-12-29", "handoffTime": "09:00", "shiftLength": 1, "shiftUnit": "days", "members": ["alice", "bob", "carol"], "restrictions": [], "effectiveFrom": "2011-12-29T19:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2011-12-29T19:00:00Z", "end": "2011-12-30T10:00:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2011-12-30T10:00:00Z", "end": "2011-12-30T19:00:00Z", "user": "bob", "source": "primary#1" },
+        { "start": "2011-12-30T19:00:00Z", "end": "2011-12-31T19:00:00Z", "user": "carol", "source": "primary#2" }
+      ]
+    },
+    {
+      "name": "follow the sun covers a January day end to end",
+      "why": "Singapore works 01:00Z to 09:00Z, London 09:00Z to 17:00Z, and New York 17:00Z to 01:00Z.",
+      "from": "2026-01-13T01:00:00Z",
+      "to": "2026-01-14T01:00:00Z",
+      "layers": [
+        { "id": "apac", "priority": 1, "timezone": "Asia/Singapore", "anchorDate": "2026-01-05", "handoffTime": "09:00", "shiftLength": 7, "shiftUnit": "days", "members": ["wei"], "restrictions": [{ "days": [1, 2, 3, 4, 5], "start": "09:00", "end": "17:00" }], "effectiveFrom": "2026-01-01T00:00:00Z", "effectiveUntil": null },
+        { "id": "emea", "priority": 2, "timezone": "Europe/London", "anchorDate": "2026-01-05", "handoffTime": "09:00", "shiftLength": 7, "shiftUnit": "days", "members": ["olu"], "restrictions": [{ "days": [1, 2, 3, 4, 5], "start": "09:00", "end": "17:00" }], "effectiveFrom": "2026-01-01T00:00:00Z", "effectiveUntil": null },
+        { "id": "amer", "priority": 3, "timezone": "America/New_York", "anchorDate": "2026-01-05", "handoffTime": "12:00", "shiftLength": 7, "shiftUnit": "days", "members": ["sam"], "restrictions": [{ "days": [1, 2, 3, 4, 5], "start": "12:00", "end": "20:00" }], "effectiveFrom": "2026-01-01T00:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-01-13T01:00:00Z", "end": "2026-01-13T09:00:00Z", "user": "wei", "source": "apac#1" },
+        { "start": "2026-01-13T09:00:00Z", "end": "2026-01-13T17:00:00Z", "user": "olu", "source": "emea#1" },
+        { "start": "2026-01-13T17:00:00Z", "end": "2026-01-14T01:00:00Z", "user": "sam", "source": "amer#1" }
+      ]
+    },
+    {
+      "name": "the same follow-the-sun schedule has a gap in July",
+      "why": "London and New York are an hour earlier in UTC in summer and Singapore is not, so 08:00Z to 09:00Z is covered twice and 00:00Z to 01:00Z not at all.",
+      "from": "2026-07-14T01:00:00Z",
+      "to": "2026-07-15T01:00:00Z",
+      "layers": [
+        { "id": "apac", "priority": 1, "timezone": "Asia/Singapore", "anchorDate": "2026-07-13", "handoffTime": "09:00", "shiftLength": 7, "shiftUnit": "days", "members": ["wei"], "restrictions": [{ "days": [1, 2, 3, 4, 5], "start": "09:00", "end": "17:00" }], "effectiveFrom": "2026-01-01T00:00:00Z", "effectiveUntil": null },
+        { "id": "emea", "priority": 2, "timezone": "Europe/London", "anchorDate": "2026-07-13", "handoffTime": "09:00", "shiftLength": 7, "shiftUnit": "days", "members": ["olu"], "restrictions": [{ "days": [1, 2, 3, 4, 5], "start": "09:00", "end": "17:00" }], "effectiveFrom": "2026-01-01T00:00:00Z", "effectiveUntil": null },
+        { "id": "amer", "priority": 3, "timezone": "America/New_York", "anchorDate": "2026-07-13", "handoffTime": "12:00", "shiftLength": 7, "shiftUnit": "days", "members": ["sam"], "restrictions": [{ "days": [1, 2, 3, 4, 5], "start": "12:00", "end": "20:00" }], "effectiveFrom": "2026-01-01T00:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-07-14T01:00:00Z", "end": "2026-07-14T08:00:00Z", "user": "wei", "source": "apac#0" },
+        { "start": "2026-07-14T08:00:00Z", "end": "2026-07-14T16:00:00Z", "user": "olu", "source": "emea#0" },
+        { "start": "2026-07-14T16:00:00Z", "end": "2026-07-15T00:00:00Z", "user": "sam", "source": "amer#0" },
+        { "start": "2026-07-15T00:00:00Z", "end": "2026-07-15T01:00:00Z", "user": null, "source": null }
+      ]
+    },
+    {
+      "name": "business hours sit on top of an always-on base layer",
+      "why": "Friday 23 January 2026 to Monday 26 January. The weekend falls through to the base layer.",
+      "from": "2026-01-23T08:00:00Z",
+      "to": "2026-01-26T10:00:00Z",
+      "layers": [
+        { "id": "base", "priority": 1, "timezone": "UTC", "anchorDate": "2026-01-19", "handoffTime": "00:00", "shiftLength": 7, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [], "effectiveFrom": "2026-01-19T00:00:00Z", "effectiveUntil": null },
+        { "id": "office", "priority": 2, "timezone": "UTC", "anchorDate": "2026-01-19", "handoffTime": "09:00", "shiftLength": 1, "shiftUnit": "days", "members": ["carol", "dan"], "restrictions": [{ "days": [1, 2, 3, 4, 5], "start": "09:00", "end": "17:00" }], "effectiveFrom": "2026-01-19T00:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-01-23T08:00:00Z", "end": "2026-01-23T09:00:00Z", "user": "alice", "source": "base#0" },
+        { "start": "2026-01-23T09:00:00Z", "end": "2026-01-23T17:00:00Z", "user": "carol", "source": "office#4" },
+        { "start": "2026-01-23T17:00:00Z", "end": "2026-01-26T00:00:00Z", "user": "alice", "source": "base#0" },
+        { "start": "2026-01-26T00:00:00Z", "end": "2026-01-26T09:00:00Z", "user": "bob", "source": "base#1" },
+        { "start": "2026-01-26T09:00:00Z", "end": "2026-01-26T10:00:00Z", "user": "dan", "source": "office#7" }
+      ]
+    },
+    {
+      "name": "an overnight window belongs to the day it opens",
+      "why": "Friday's 17:00 to 09:00 window ends on Saturday morning. Saturday has none, so the rest of the weekend is a gap.",
+      "from": "2026-01-23T16:00:00Z",
+      "to": "2026-01-26T18:00:00Z",
+      "layers": [
+        { "id": "nights", "priority": 1, "timezone": "UTC", "anchorDate": "2026-01-19", "handoffTime": "17:00", "shiftLength": 7, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [{ "days": [1, 2, 3, 4, 5], "start": "17:00", "end": "09:00" }], "effectiveFrom": "2026-01-19T00:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-01-23T16:00:00Z", "end": "2026-01-23T17:00:00Z", "user": null, "source": null },
+        { "start": "2026-01-23T17:00:00Z", "end": "2026-01-24T09:00:00Z", "user": "alice", "source": "nights#0" },
+        { "start": "2026-01-24T09:00:00Z", "end": "2026-01-26T17:00:00Z", "user": null, "source": null },
+        { "start": "2026-01-26T17:00:00Z", "end": "2026-01-26T18:00:00Z", "user": "bob", "source": "nights#1" }
+      ]
+    },
+    {
+      "name": "midnight to midnight covers whole days",
+      "why": "Adjacent whole-day windows join, so the weekend is one unbroken stretch.",
+      "from": "2026-01-23T12:00:00Z",
+      "to": "2026-01-26T12:00:00Z",
+      "layers": [
+        { "id": "weekend", "priority": 1, "timezone": "Europe/Paris", "anchorDate": "2026-01-19", "handoffTime": "00:00", "shiftLength": 7, "shiftUnit": "days", "members": ["alice"], "restrictions": [{ "days": [6, 7], "start": "00:00", "end": "00:00" }], "effectiveFrom": "2026-01-18T23:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-01-23T12:00:00Z", "end": "2026-01-23T23:00:00Z", "user": null, "source": null },
+        { "start": "2026-01-23T23:00:00Z", "end": "2026-01-25T23:00:00Z", "user": "alice", "source": "weekend#0" },
+        { "start": "2026-01-25T23:00:00Z", "end": "2026-01-26T12:00:00Z", "user": null, "source": null }
+      ]
+    },
+    {
+      "name": "an override splits a shift and leaves the rotation order alone",
+      "why": "Alice gets the rest of her shift back, and Bob still follows her.",
+      "from": "2026-01-05T09:00:00Z",
+      "to": "2026-01-19T09:00:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "UTC", "anchorDate": "2026-01-05", "handoffTime": "09:00", "shiftLength": 7, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [], "effectiveFrom": "2026-01-05T09:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [
+        { "id": "dentist", "userId": "carol", "start": "2026-01-07T13:00:00Z", "end": "2026-01-07T17:00:00Z", "createdAt": "2026-01-02T00:00:00Z" }
+      ],
+      "timeline": [
+        { "start": "2026-01-05T09:00:00Z", "end": "2026-01-07T13:00:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2026-01-07T13:00:00Z", "end": "2026-01-07T17:00:00Z", "user": "carol", "source": "override:dentist" },
+        { "start": "2026-01-07T17:00:00Z", "end": "2026-01-12T09:00:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2026-01-12T09:00:00Z", "end": "2026-01-19T09:00:00Z", "user": "bob", "source": "primary#1" }
+      ]
+    },
+    {
+      "name": "of two overlapping overrides the newer wins",
+      "why": "Dan's override was created later and sits inside Carol's, so hers resumes when his ends.",
+      "from": "2026-01-06T00:00:00Z",
+      "to": "2026-01-07T00:00:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "UTC", "anchorDate": "2026-01-05", "handoffTime": "00:00", "shiftLength": 7, "shiftUnit": "days", "members": ["alice"], "restrictions": [], "effectiveFrom": "2026-01-05T00:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [
+        { "id": "first", "userId": "carol", "start": "2026-01-06T06:00:00Z", "end": "2026-01-06T18:00:00Z", "createdAt": "2026-01-02T00:00:00Z" },
+        { "id": "second", "userId": "dan", "start": "2026-01-06T10:00:00Z", "end": "2026-01-06T12:00:00Z", "createdAt": "2026-01-03T00:00:00Z" }
+      ],
+      "timeline": [
+        { "start": "2026-01-06T00:00:00Z", "end": "2026-01-06T06:00:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2026-01-06T06:00:00Z", "end": "2026-01-06T10:00:00Z", "user": "carol", "source": "override:first" },
+        { "start": "2026-01-06T10:00:00Z", "end": "2026-01-06T12:00:00Z", "user": "dan", "source": "override:second" },
+        { "start": "2026-01-06T12:00:00Z", "end": "2026-01-06T18:00:00Z", "user": "carol", "source": "override:first" },
+        { "start": "2026-01-06T18:00:00Z", "end": "2026-01-07T00:00:00Z", "user": "alice", "source": "primary#0" }
+      ]
+    },
+    {
+      "name": "a holiday layer applies only while it is effective",
+      "why": "Outside its dates the layer does not exist, whatever its priority.",
+      "from": "2026-12-23T00:00:00Z",
+      "to": "2026-12-28T00:00:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "UTC", "anchorDate": "2026-12-21", "handoffTime": "00:00", "shiftLength": 7, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [], "effectiveFrom": "2026-12-01T00:00:00Z", "effectiveUntil": null },
+        { "id": "holiday", "priority": 3, "timezone": "UTC", "anchorDate": "2026-12-24", "handoffTime": "00:00", "shiftLength": 1, "shiftUnit": "days", "members": ["carol", "dan"], "restrictions": [], "effectiveFrom": "2026-12-24T00:00:00Z", "effectiveUntil": "2026-12-27T00:00:00Z" }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-12-23T00:00:00Z", "end": "2026-12-24T00:00:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2026-12-24T00:00:00Z", "end": "2026-12-25T00:00:00Z", "user": "carol", "source": "holiday#0" },
+        { "start": "2026-12-25T00:00:00Z", "end": "2026-12-26T00:00:00Z", "user": "dan", "source": "holiday#1" },
+        { "start": "2026-12-26T00:00:00Z", "end": "2026-12-27T00:00:00Z", "user": "carol", "source": "holiday#2" },
+        { "start": "2026-12-27T00:00:00Z", "end": "2026-12-28T00:00:00Z", "user": "alice", "source": "primary#0" }
+      ]
+    },
+    {
+      "name": "editing a layer mid-shift does not split the shift",
+      "why": "Carol joined the rotation on Wednesday, which made a second version of the layer. Alice's shift is still one shift, and the next week follows the new order.",
+      "from": "2026-01-05T00:00:00Z",
+      "to": "2026-01-26T00:00:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "UTC", "anchorDate": "2026-01-05", "handoffTime": "00:00", "shiftLength": 7, "shiftUnit": "days", "members": ["alice", "bob"], "restrictions": [], "effectiveFrom": "2026-01-05T00:00:00Z", "effectiveUntil": "2026-01-07T15:20:00Z" },
+        { "id": "primary", "priority": 1, "timezone": "UTC", "anchorDate": "2026-01-05", "handoffTime": "00:00", "shiftLength": 7, "shiftUnit": "days", "members": ["alice", "carol", "bob"], "restrictions": [], "effectiveFrom": "2026-01-07T15:20:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-01-05T00:00:00Z", "end": "2026-01-12T00:00:00Z", "user": "alice", "source": "primary#0" },
+        { "start": "2026-01-12T00:00:00Z", "end": "2026-01-19T00:00:00Z", "user": "carol", "source": "primary#1" },
+        { "start": "2026-01-19T00:00:00Z", "end": "2026-01-26T00:00:00Z", "user": "bob", "source": "primary#2" }
+      ]
+    },
+    {
+      "name": "a rotation also runs backwards from its anchor",
+      "why": "The shift before the anchor belongs to the last member in the list.",
+      "from": "2026-01-03T00:00:00Z",
+      "to": "2026-01-06T00:00:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "UTC", "anchorDate": "2026-01-05", "handoffTime": "00:00", "shiftLength": 1, "shiftUnit": "days", "members": ["alice", "bob", "carol"], "restrictions": [], "effectiveFrom": "2026-01-01T00:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-01-03T00:00:00Z", "end": "2026-01-04T00:00:00Z", "user": "bob", "source": "primary#-2" },
+        { "start": "2026-01-04T00:00:00Z", "end": "2026-01-05T00:00:00Z", "user": "carol", "source": "primary#-1" },
+        { "start": "2026-01-05T00:00:00Z", "end": "2026-01-06T00:00:00Z", "user": "alice", "source": "primary#0" }
+      ]
+    },
+    {
+      "name": "a layer with nobody in it is transparent",
+      "why": "An empty top layer must not hide the people below it.",
+      "from": "2026-01-05T00:00:00Z",
+      "to": "2026-01-06T00:00:00Z",
+      "layers": [
+        { "id": "primary", "priority": 1, "timezone": "UTC", "anchorDate": "2026-01-05", "handoffTime": "00:00", "shiftLength": 1, "shiftUnit": "days", "members": ["alice"], "restrictions": [], "effectiveFrom": "2026-01-01T00:00:00Z", "effectiveUntil": null },
+        { "id": "empty", "priority": 2, "timezone": "UTC", "anchorDate": "2026-01-05", "handoffTime": "00:00", "shiftLength": 1, "shiftUnit": "days", "members": [], "restrictions": [], "effectiveFrom": "2026-01-01T00:00:00Z", "effectiveUntil": null }
+      ],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-01-05T00:00:00Z", "end": "2026-01-06T00:00:00Z", "user": "alice", "source": "primary#0" }
+      ]
+    },
+    {
+      "name": "a schedule with no layers is one long gap",
+      "why": "The output still spans the whole range.",
+      "from": "2026-01-05T00:00:00Z",
+      "to": "2026-01-06T00:00:00Z",
+      "layers": [],
+      "overrides": [],
+      "timeline": [
+        { "start": "2026-01-05T00:00:00Z", "end": "2026-01-06T00:00:00Z", "user": null, "source": null }
+      ]
+    }
+  ]
+}
