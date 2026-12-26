@@ -45,7 +45,7 @@ export function Board({ board, range, startWith, onOverride }: {
   const shown = board.filter((entry) => {
     const schedule = schedules.get(entry.scheduleId);
     const people = [...entry.memberIds, entry.current?.userId ?? ""].map((id) => users.get(id)?.name);
-    const text = [schedule?.name, teams.get(schedule?.teamId ?? "")?.name, ...people].join(" ");
+    const text = [schedule?.name, schedule?.identifier, ...(schedule?.aliases ?? []), teams.get(schedule?.teamId ?? "")?.name, ...people].join(" ");
     return matches({ entry, teamId: schedule?.teamId ?? "", text }, filter, user.id);
   });
 
@@ -98,11 +98,12 @@ function Row({ entry, range, onCover }: { entry: BoardEntry; range: Interval; on
   const { user } = useSession();
   const { current, next, gaps, scheduleId } = entry;
   const now = useNow(60_000);
-  const name = useSchedules().get(scheduleId)?.name;
+  const schedule = useSchedules().get(scheduleId);
   return (
     <li className={columns}>
       <div className="min-w-0 px-4 pt-3 pb-1.5 lg:pb-3">
-        <Link href={`/schedules/${scheduleId}`} className="font-semibold hover:underline">{name}</Link>
+        <Link href={`/schedules/${scheduleId}`} className="font-semibold hover:underline">{schedule?.name}</Link>
+        <p className="text-xs wrap-anywhere text-muted-foreground">{schedule?.identifier}</p>
         <div className="mt-1 flex items-center justify-between gap-2 text-sm">
           {current ? <PersonCard id={current.userId} /> : <span className="font-semibold text-alarm">Nobody is on call</span>}
           <span className="shrink-0 text-xs text-muted-foreground">
@@ -118,7 +119,7 @@ function Row({ entry, range, onCover }: { entry: BoardEntry; range: Interval; on
             </span>
             {onCover && (
               <Button variant="destructive" size="xs" onClick={() => onCover({ scheduleId, start: Date.parse(gaps[0].start), end: Date.parse(gaps[0].end), reason: "other" })}>
-                Cover<span className="sr-only"> the gap in {name}</span>
+                Cover<span className="sr-only"> the gap in {schedule?.name}</span>
               </Button>
             )}
           </div>

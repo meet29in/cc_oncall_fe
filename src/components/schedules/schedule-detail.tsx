@@ -27,7 +27,7 @@ import { useTimelineView } from "@/hooks/use-timeline-view";
 import { useTransientState } from "@/hooks/use-transient-state";
 import { request } from "@/lib/api";
 import { describeLayer } from "@/lib/describe-layer";
-import { useSchedules, useSession, useTeams, useUsers } from "@/lib/directory";
+import { useSchedule, useSession, useTeams, useUsers } from "@/lib/directory";
 import { useNow } from "@/lib/now";
 import { firstName } from "@/lib/people";
 import { queries } from "@/lib/queries";
@@ -35,13 +35,15 @@ import { DAY, iso, length, span, zoneCity } from "@/lib/time";
 import type { Schedule, ScheduleOverride, Timeline } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+import { Identifiers } from "./identifiers";
 import { LayerSummary } from "./layer-summary";
 import { OverrideDialog, reasons, type OverrideDraft } from "./override-dialog";
 import { ShiftList } from "./shift-list";
 import { useShiftActions, type ShiftAction } from "./use-shift-actions";
 
+/** `id` can also be one of the schedule's identifiers. */
 export function ScheduleDetail({ id }: { id: string }) {
-  const schedule = useSchedules().get(id);
+  const schedule = useSchedule(id);
   if (!schedule) {
     return (
       <Empty title="This schedule is not here" action={<Button asChild><Link href="/schedules">All schedules</Link></Button>}>
@@ -49,7 +51,8 @@ export function ScheduleDetail({ id }: { id: string }) {
       </Empty>
     );
   }
-  return <Detail schedule={schedule} />;
+  // An alias in the address can be pointed elsewhere while this is open.
+  return <Detail key={schedule.id} schedule={schedule} />;
 }
 
 function Detail({ schedule }: { schedule: Schedule }) {
@@ -77,7 +80,9 @@ function Detail({ schedule }: { schedule: Schedule }) {
   const archive = () =>
     setConfirmation({
       title: `Archive ${schedule.name}?`,
-      description: "Nobody will be on call for it from now on. Its history stays in analytics.",
+      description: `Nobody will be on call for it from now on, and its identifiers will stop working. ${
+        schedule.aliases.length > 0 ? "If an alias is still needed, point it to another schedule first. " : ""
+      }Its history stays in analytics.`,
       action: "Archive schedule",
       run: async () => {
         await request("DELETE", `/schedules/${schedule.id}`);
@@ -150,7 +155,10 @@ function Detail({ schedule }: { schedule: Schedule }) {
 
       <div className="mt-8 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
         {data ? <ShiftList shifts={handoffs(final).filter((shift) => overlaps(shift, range))} why={why} actionsFor={actionsFor} /> : <Skeleton className="h-80" />}
-        <LayerSummary schedule={schedule} />
+        <div className="grid min-w-0 gap-8">
+          <LayerSummary schedule={schedule} />
+          <Identifiers schedule={schedule} />
+        </div>
       </div>
 
       <OverrideDialog draft={override} onClose={() => setOverride(null)} />

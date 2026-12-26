@@ -2,6 +2,7 @@
 
 import { useSuspenseQuery } from "@tanstack/react-query";
 
+import { resolveIdentifier } from "./identifiers";
 import { queries } from "./queries";
 import type { Me, Schedule, Team, User } from "./types";
 
@@ -47,4 +48,10 @@ export function useTeams(): Map<string, Team> {
 
 export function useSchedules(): Map<string, Schedule> {
   return useSuspenseQuery({ ...queries.schedules, select: byId<Schedule> }).data;
+}
+
+/** The schedule that part of an address stands for, which is its ID or any of its identifiers. */
+export function useSchedule(key: string): Schedule | undefined {
+  const schedules = useSchedules();
+  return schedules.get(key) ?? resolveIdentifier(schedules.values(), key);
 }

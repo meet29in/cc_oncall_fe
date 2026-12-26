@@ -82,6 +82,10 @@ export interface Schedule {
   id: string;
   teamId: string;
   name: string;
+  /** Its first identifier, which always belongs to it. */
+  identifier: string;
+  /** Its other identifiers. Each can be pointed to another schedule. */
+  aliases: string[];
   description: string;
   timezone: string;
   version: number;
@@ -169,10 +173,11 @@ export interface Swap {
   createdAt: string;
 }
 
-export type TargetType = "schedule" | "user" | "team";
+export type TargetType = "schedule" | "identifier" | "user" | "team";
 
 export interface Target {
   type: TargetType;
+  /** Of an identifier, the identifier itself. It pages whichever schedule that points to at the time. */
   id: string;
 }
 

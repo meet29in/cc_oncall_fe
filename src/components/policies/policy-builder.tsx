@@ -1,19 +1,20 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarRange, Clock, Plus, RotateCcw, Trash2, UserRoundPlus, Users, X } from "lucide-react";
+import { Clock, Plus, RotateCcw, Signpost, Trash2, UserRoundPlus, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Combobox } from "@/components/combobox";
+import { Combobox, type Option } from "@/components/combobox";
 import { ConfirmDialog, type Confirmation } from "@/components/confirm";
 import { Field, fieldErrors } from "@/components/field";
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { Avatar, Person } from "@/components/person";
 import { MoveButtons, moved } from "@/components/reorder";
+import { useScheduleOptions } from "@/components/schedules/use-schedule-options";
 import { Empty, Panel, Section } from "@/components/section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,7 @@ import { canBePaged, useSchedules, useSession, useTeams, useUsers } from "@/lib/
 import { firstName } from "@/lib/people";
 import { queries } from "@/lib/queries";
 import { MINUTE, length } from "@/lib/time";
-import type { EscalationPolicy, EscalationStep, Target, TargetType } from "@/lib/types";
+import type { EscalationPolicy, EscalationStep, Target, TargetType, Team } from "@/lib/types";
 import { cn, newKey } from "@/lib/utils";
 
 import { walk } from "./chain";
@@ -220,15 +221,20 @@ function TargetPicker({ exclude, invalid, onAdd }: { exclude: Target[]; invalid:
   const schedules = useSchedules();
   const users = useUsers();
   const teams = useTeams();
-  const options = (type: TargetType, items: { id: string; name: string }[], hint: (id: string) => string | undefined, icon: (id: string) => React.ReactNode) =>
-    items
-      .filter(({ id }) => !exclude.some((t) => t.type === type && t.id === id))
-      .map(({ id, name }) => ({ value: `${type}:${id}`, label: name, hint: hint(id), icon: icon(id) }));
-  const teamSize = (id: string) => {
-    const size = teams.get(id)!.members.filter((m) => canBePaged(users.get(m.userId))).length;
+  const teamSize = (team: Team) => {
+    const size = team.members.filter((m) => canBePaged(users.get(m.userId))).length;
     return size === 1 ? "1 person" : `${size} people`;
   };
   const quiet = "size-4 text-muted-foreground";
+  const everything: { heading: string; type: TargetType; options: Option[] }[] = [
+    { heading: "Whoever is on call for", type: "schedule", options: useScheduleOptions() },
+    {
+      heading: "Whoever an alias points to", type: "identifier",
+      options: [...schedules.values()].flatMap(({ name, aliases }) => aliases.map((alias) => ({ value: alias, label: alias, hint: `now ${name}`, icon: <Signpost className={quiet} /> }))),
+    },
+    { heading: "One person", type: "user", options: [...users.values()].filter(canBePaged).map((user) => ({ value: user.id, label: user.name, icon: <Avatar user={user} size="sm" /> })) },
+    { heading: "Everyone in a team", type: "team", options: [...teams.values()].map((team) => ({ value: team.id, label: team.name, hint: teamSize(team), icon: <Users className={quiet} /> })) },
+  ];
   return (
     <Combobox
       search="Search schedules, people and teams"
@@ -236,11 +242,10 @@ function TargetPicker({ exclude, invalid, onAdd }: { exclude: Target[]; invalid:
         const [type, id] = value.split(":");
         onAdd({ type: type as TargetType, id });
       }}
-      groups={[
-        { heading: "Whoever is on call for", options: options("schedule", [...schedules.values()], (id) => teams.get(schedules.get(id)!.teamId)?.name, () => <CalendarRange className={quiet} />) },
-        { heading: "One person", options: options("user", [...users.values()].filter(canBePaged), () => undefined, (id) => <Avatar user={users.get(id)} size="sm" />) },
-        { heading: "Everyone in a team", options: options("team", [...teams.values()], teamSize, () => <Users className={quiet} />) },
-      ]}
+      groups={everything.map(({ heading, type, options }) => ({
+        heading,
+        options: options.filter(({ value }) => !exclude.some((t) => t.type === type && t.id === value)).map((option) => ({ ...option, value: `${type}:${option.value}` })),
+      }))}
     >
       <Button type="button" variant="outline" className="mt-2" aria-invalid={invalid}><UserRoundPlus /> {exclude.length > 0 ? "Also page" : "Choose who to page"}</Button>
     </Combobox>

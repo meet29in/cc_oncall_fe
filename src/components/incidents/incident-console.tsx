@@ -94,11 +94,11 @@ function Header({ incident }: { incident: IncidentDetail }) {
         // On a phone the buttons sit above the bottom bar, within reach of a thumb.
         <div className="mt-5 flex gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:bg-card max-lg:p-3">
           {status === "triggered" && (
-            <Button size="lg" className="h-11 px-5 text-base max-lg:flex-[2]" disabled={act.isPending} onClick={() => act.mutate("acknowledge")}><Check className="size-5" /> Acknowledge</Button>
+            <Button size="lg" className="h-11 px-5 text-base max-lg:flex-[2] max-lg:px-2" disabled={act.isPending} onClick={() => act.mutate("acknowledge")}><Check className="size-5" /> Acknowledge</Button>
           )}
-          <Button size="lg" variant={status === "triggered" ? "outline" : "default"} className="h-11 px-4 text-base max-lg:flex-1" disabled={act.isPending} onClick={() => act.mutate("resolve")}>Resolve</Button>
+          <Button size="lg" variant={status === "triggered" ? "outline" : "default"} className="h-11 px-4 text-base max-lg:flex-1 max-lg:px-2" disabled={act.isPending} onClick={() => act.mutate("resolve")}>Resolve</Button>
           {status === "triggered" && (
-            <Button size="lg" variant="outline" className="h-11 px-4 text-base max-lg:flex-1" disabled={act.isPending} onClick={() => act.mutate("escalate")}>
+            <Button size="lg" variant="outline" className="h-11 px-4 text-base max-lg:flex-1 max-lg:px-2" disabled={act.isPending} onClick={() => act.mutate("escalate")}>
               <ChevronsUp className="max-lg:hidden" /> {incident.nextEscalationAt ? "Escalate" : "Page again"}
             </Button>
           )}

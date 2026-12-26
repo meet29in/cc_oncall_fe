@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
+/** Copies some text. In one of the icon sizes, only screen readers get the label. */
 export function CopyButton({ text, label, ...props }: { text: string; label: string } & React.ComponentProps<typeof Button>) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -23,7 +25,7 @@ export function CopyButton({ text, label, ...props }: { text: string; label: str
   };
   return (
     <Button type="button" variant="outline" onClick={copy} {...props}>
-      {copied ? <Check /> : <Copy />} <span aria-live="polite">{copied ? "Copied" : label}</span>
+      {copied ? <Check /> : <Copy />} <span aria-live="polite" className={cn(props.size?.startsWith("icon") && "sr-only")}>{copied ? "Copied" : label}</span>
     </Button>
   );
 }

@@ -57,7 +57,7 @@ describe("unfinished layers", () => {
 });
 
 const schedule: Schedule = {
-  id: "s", teamId: "t", name: "Primary", description: "", timezone: NY, version: 4, createdAt: "", updatedAt: "",
+  id: "s", teamId: "t", name: "Primary", identifier: "primary", aliases: ["checkout"], description: "", timezone: NY, version: 4, createdAt: "", updatedAt: "",
   layers: [
     {
       id: "l", name: "Weekly", priority: 1, timezone: NY, anchorDate: "2026-09-21", handoffTime: "09:00", shiftLength: 7, shiftUnit: "days",
@@ -70,6 +70,7 @@ it("sends the API only what it accepts", () => {
   const draft = draftOf(schedule);
   const body = toRequest({ ...draft, layers: [...draft.layers, newLayer(NY, now, { members: ["ana"] })] }, 4);
   expect(body.version).toBe(4);
+  expect(Object.keys(body).sort()).toEqual(["description", "identifier", "layers", "name", "teamId", "timezone", "version"]);
   expect(Object.keys(body.layers[0]).sort()).toEqual(
     ["anchorDate", "effectiveFrom", "effectiveUntil", "handoffTime", "id", "members", "name", "restrictions", "shiftLength", "shiftUnit", "timezone"],
   );

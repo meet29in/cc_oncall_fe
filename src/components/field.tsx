@@ -25,7 +25,7 @@ export function Field({ label, hint, error, className, children }: {
       <Label htmlFor={id}>{label}</Label>
       {children({ id, "aria-invalid": !!error, "aria-describedby": note ? `${id}-note` : undefined })}
       {note && (
-        <p id={`${id}-note`} role={error ? "alert" : undefined} className={cn("text-xs text-muted-foreground", error && "text-alarm")}>
+        <p id={`${id}-note`} role={error ? "alert" : undefined} className={cn("text-xs wrap-anywhere text-muted-foreground", error && "text-alarm")}>
           {note}
         </p>
       )}

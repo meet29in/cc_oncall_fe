@@ -18,6 +18,7 @@ export interface DraftLayer extends Omit<NamedLayer, "priority"> {
 
 export interface Draft {
   name: string;
+  identifier: string;
   description: string;
   teamId: string;
   timezone: string;
@@ -25,8 +26,8 @@ export interface Draft {
   layers: DraftLayer[];
 }
 
-export const draftOf = ({ name, description, teamId, timezone, layers }: Schedule): Draft => ({
-  name, description, teamId, timezone, layers: layers.map((layer) => ({ ...layer, key: layer.id })),
+export const draftOf = ({ name, identifier, description, teamId, timezone, layers }: Schedule): Draft => ({
+  name, identifier, description, teamId, timezone, layers: layers.map((layer) => ({ ...layer, key: layer.id })),
 });
 
 /** Around the clock, weekly, handing over on Monday mornings. The first person is on call this week. */

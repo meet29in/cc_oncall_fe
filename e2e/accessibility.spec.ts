@@ -31,18 +31,36 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
-test("dialogs follow the accessibility rules", async ({ page, context }) => {
-  await signIn(context, "maya");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(`/schedules/${await scheduleId(context, "Payments primary")}`);
-  await page.getByRole("button", { name: "Override", exact: true }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  expect(await violations(page)).toEqual([]);
-  await page.goto("/swaps");
-  await page.getByRole("button", { name: "Ask for a swap" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  expect(await violations(page)).toEqual([]);
-});
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`dialogs follow the accessibility rules, ${colorScheme}`, async ({ page, context }) => {
+    await signIn(context, "maya");
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto(`/schedules/${await scheduleId(context, "Payments primary")}`);
+    await page.getByRole("button", { name: "Override", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Change billing" }).click();
+    await page.getByRole("menuitem", { name: "Point to another schedule" }).click();
+    const pointing = page.getByRole("dialog", { name: "Point billing to another schedule" });
+    await pointing.getByLabel("Schedule").click();
+    await page.getByRole("option", { name: /Databases/ }).click();
+    await expect(pointing).toContainText("only the Platform team and admins can change the alias");
+    expect(await violations(page)).toEqual([]);
+
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Change billing" }).click();
+    await page.getByRole("menuitem", { name: "Remove alias" }).click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+
+    await page.goto("/swaps");
+    await page.getByRole("button", { name: "Ask for a swap" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+}
 
 test("nothing scrolls sideways on a phone", async ({ page, context }) => {
   await signIn(context, "maya");
@@ -54,6 +72,9 @@ test("nothing scrolls sideways on a phone", async ({ page, context }) => {
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await expect(page.locator("[data-slot=skeleton]")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0);
+    // What is fixed in place can stick out without that.
+    const cutOff = () => [...document.querySelectorAll("button, a")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().right > innerWidth).map((e) => e.textContent);
+    expect(await page.evaluate(cutOff), path).toEqual([]);
   }
 });
 

@@ -13,6 +13,8 @@ export interface Option {
   label: string;
   hint?: string;
   icon?: React.ReactNode;
+  /** What a search should also find it by. */
+  keywords?: string[];
 }
 
 export interface OptionGroup {
@@ -76,15 +78,18 @@ export function Combobox({ groups, value, display, onChange, placeholder, search
                     key={option.value}
                     data-checked={option.value === value}
                     value={`${heading ?? i} ${option.value}`}
-                    keywords={[option.label, option.hint ?? ""]}
+                    keywords={[option.label, option.hint ?? "", ...(option.keywords ?? [])]}
                     onSelect={() => {
                       onChange(option.value);
                       setOpen(false);
                     }}
                   >
                     {option.icon}
-                    <span className="flex-1 truncate">{option.label}</span>
-                    <span className="text-xs whitespace-nowrap text-muted-foreground">{option.hint}</span>
+                    {/* A hint that does not fit beside the label goes below it. */}
+                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+                      <span className="max-w-full flex-auto truncate">{option.label}</span>
+                      {option.hint && <span className="max-w-full truncate text-xs text-muted-foreground">{option.hint}</span>}
+                    </span>
                   </CommandItem>
                 ))}
               </CommandGroup>

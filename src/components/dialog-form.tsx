@@ -40,7 +40,7 @@ export function DialogForm({ title, description, submit, pending, disabled, onSu
       }}
     >
       <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
+        <DialogTitle className="leading-snug wrap-anywhere">{title}</DialogTitle>
         <DialogDescription className={description ? undefined : "sr-only"}>{description ?? title}</DialogDescription>
       </DialogHeader>
       {children}

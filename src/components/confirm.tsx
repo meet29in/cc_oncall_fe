@@ -26,7 +26,7 @@ export function ConfirmDialog({ confirmation, onClose }: { confirmation: Confirm
     <AlertDialog open={confirmation !== null} onOpenChange={(open) => !open && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{shown?.title}</AlertDialogTitle>
+          <AlertDialogTitle className="wrap-anywhere">{shown?.title}</AlertDialogTitle>
           <AlertDialogDescription asChild><div>{shown?.description}</div></AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

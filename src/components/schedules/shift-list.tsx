@@ -20,7 +20,8 @@ const few = 12;
 export function ShiftList({ shifts, why, actionsFor }: { shifts: Segment[]; why: (shift: Segment) => string; actionsFor: (shift: Segment) => ShiftAction[] }) {
   const { zone } = useDisplayZone();
   const { user: me } = useSession();
-  const now = useNow(60_000);
+  // To the second, or a layer that has just been saved would seem not to have begun.
+  const now = useNow(1000);
   const [all, setAll] = useState(false);
   const current = shifts.filter((shift) => shift.end > now);
   // Look ahead first. What is over can be asked for.

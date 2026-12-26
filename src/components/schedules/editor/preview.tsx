@@ -14,7 +14,7 @@ import { useUsers } from "@/lib/directory";
 import { useNow } from "@/lib/now";
 import { firstName } from "@/lib/people";
 import { optional, queries } from "@/lib/queries";
-import { DAY, iso, length, span, startOfDay } from "@/lib/time";
+import { DAY, MINUTE, iso, length, span, startOfDay } from "@/lib/time";
 import type { Schedule } from "@/lib/types";
 
 import { agreesWithServer, missing, toEngine, type DraftLayer } from "./draft";
@@ -38,7 +38,8 @@ export function Preview({ layers, saved }: { layers: DraftLayer[]; saved?: Sched
   const engine = toEngine(layers, now);
   const ahead = { start: now, end: horizon };
   const final = resolve(engine, overrides, ahead);
-  const uncovered = gaps(final).filter((gap) => gap.start < now + weeks);
+  // Shifts are set in whole minutes, so anything shorter only comes from this clock being a little behind.
+  const uncovered = gaps(final).filter((gap) => gap.start < now + weeks && gap.end - gap.start >= MINUTE);
   const unfinished = layers.filter((layer) => missing(layer));
 
   const before = saved && onCallAt(saved.layers, overrides, now).userId;

@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Field, fieldErrors } from "@/components/field";
+import { IdentifierInput } from "@/components/identifier-input";
 import { PageHeader } from "@/components/page-header";
 import { moved } from "@/components/reorder";
 import { Empty, Panel, Section } from "@/components/section";
@@ -18,7 +19,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { request } from "@/lib/api";
-import { useSchedules, useSession, useTeams } from "@/lib/directory";
+import { useSchedule, useSession, useTeams } from "@/lib/directory";
+import { toIdentifier } from "@/lib/identifiers";
 import { useNow } from "@/lib/now";
 import { iso, startOfDay } from "@/lib/time";
 import type { Schedule } from "@/lib/types";
@@ -31,7 +33,7 @@ import { Preview } from "./preview";
 /** Edits a schedule, or makes one if there is no id. */
 export function ScheduleEditorPage({ id }: { id?: string }) {
   const { user, teams: own, canConfigure } = useSession();
-  const schedule = useSchedules().get(id ?? "");
+  const schedule = useSchedule(id ?? "");
   const now = useNow(60_000);
   const team = [...Object.keys(own), ...useTeams().keys()].find(canConfigure);
   // A finished edit gets a new number, so that coming back to this page starts afresh.
@@ -44,7 +46,7 @@ export function ScheduleEditorPage({ id }: { id?: string }) {
       </Empty>
     );
   }
-  const blank: Draft = { name: "", description: "", teamId: team ?? "", timezone: user.timezone, layers: [newLayer(user.timezone, now)] };
+  const blank: Draft = { name: "", identifier: "", description: "", teamId: team ?? "", timezone: user.timezone, layers: [newLayer(user.timezone, now)] };
   return <Editor key={edition} saved={schedule} initial={schedule ? draftOf(schedule) : blank} onDone={() => setEdition(edition + 1)} />;
 }
 
@@ -60,6 +62,8 @@ function Editor({ saved: latest, initial, onDone }: { saved?: Schedule; initial:
   const [start] = useState(initial);
   const [draft, setDraft] = useState(start);
   const [open, setOpen] = useState(new Set(start.layers.length === 1 ? [start.layers[0].key] : []));
+  // A new schedule's identifier follows its name, until someone types one.
+  const [following, setFollowing] = useState(!saved);
   const dirty = draft !== start;
   const overtaken = latest && saved && latest.version !== saved.version;
 
@@ -124,7 +128,33 @@ function Editor({ saved: latest, initial, onDone }: { saved?: Schedule; initial:
         <div className="grid min-w-0 gap-8">
           <Panel className="grid gap-4 p-4 sm:grid-cols-2">
             <Field label="Name" error={errors.name} className="sm:col-span-2">
-              {(control) => <Input {...control} autoFocus={!saved} value={draft.name} onChange={(e) => change({ name: e.target.value })} />}
+              {(control) => (
+                <Input
+                  {...control}
+                  autoFocus={!saved}
+                  value={draft.name}
+                  onChange={(e) => change({ name: e.target.value, ...(following && { identifier: toIdentifier(e.target.value) }) })}
+                />
+              )}
+            </Field>
+            <Field
+              label="Identifier"
+              error={errors.identifier}
+              className="sm:col-span-2"
+              hint={saved && draft.identifier && draft.identifier !== saved.identifier
+                ? `${saved.identifier} stays as an alias, so whatever uses it goes on working.`
+                : "What links and other tools call this schedule. Letters, digits and underscores."}
+            >
+              {(control) => (
+                <IdentifierInput
+                  {...control}
+                  value={draft.identifier}
+                  onChange={(identifier) => {
+                    setFollowing(!saved && identifier === "");
+                    change({ identifier });
+                  }}
+                />
+              )}
             </Field>
             <Field label="What it covers" className="sm:col-span-2">
               {(control) => <Textarea {...control} rows={2} value={draft.description} onChange={(e) => change({ description: e.target.value })} />}

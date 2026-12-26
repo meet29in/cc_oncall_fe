@@ -1,4 +1,5 @@
-import type { BoardEntry, EscalationStep, Target, Team } from "@/lib/types";
+import { resolveIdentifier } from "@/lib/identifiers";
+import type { BoardEntry, EscalationStep, Schedule, Target, Team } from "@/lib/types";
 
 /** One step of a policy, as it would go if an incident began at this moment. */
 export interface Stage {
@@ -28,12 +29,14 @@ export function walk(steps: EscalationStep[], repeatCount: number, peopleOf: (ta
 }
 
 /** Finds people as the backend will: whoever is on call now, all of a team, or the person themselves. */
-export function reach(board: BoardEntry[], teams: Map<string, Team>, canBePaged: (userId: string) => boolean) {
+export function reach(board: BoardEntry[], schedules: Map<string, Schedule>, teams: Map<string, Team>, canBePaged: (userId: string) => boolean) {
+  const onCall = (scheduleId?: string) => [board.find((entry) => entry.scheduleId === scheduleId)?.current?.userId ?? ""];
   return ({ type, id }: Target): string[] => {
     const found = {
       user: () => [id],
       team: () => teams.get(id)?.members.map((m) => m.userId) ?? [],
-      schedule: () => [board.find((entry) => entry.scheduleId === id)?.current?.userId ?? ""],
+      schedule: () => onCall(id),
+      identifier: () => onCall(resolveIdentifier(schedules.values(), id)?.id),
     }[type]();
     return found.filter((userId) => userId !== "" && canBePaged(userId));
   };
